@@ -108,6 +108,7 @@
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     border: 1px solid rgba(255,255,255,0.05);
     position: relative;
+    text-align: center;
   }
   .custom-toast::before {
     content: '';
@@ -175,7 +176,7 @@
     margin-bottom: 6px;
   }
 
-  /* Phone row */
+  /* Phone row (No 'v' dropdown arrow) */
   .phone-row {
     display: flex;
     border: 1.5px solid rgba(204,50,50,0.7);
@@ -447,7 +448,7 @@
           <span class="field-num">5</span>
         </div>
 
-        <button class="btn-primary">Sign Up to Continue</button>
+        <button class="btn-primary" onclick="triggerToast()">Sign Up to Continue</button>
 
         <p class="switch-prompt">Have an account? <span onclick="showPanel('login')">Log in</span></p>
       </div>
@@ -481,6 +482,7 @@
     const toast = document.getElementById('activation-toast');
     toast.classList.add('show');
     
+    // Auto hide after 4 seconds
     setTimeout(() => {
       toast.classList.remove('show');
     }, 4000);
