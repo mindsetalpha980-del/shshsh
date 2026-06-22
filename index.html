@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fear of God ESSENTIALS — Portal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #1a1612;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ── Background using image_63ce7f.jpg ── */
+  .bg {
+    position: fixed;
+    inset: 0;
+    background: url('image_63ce7f.jpg') center/cover no-repeat;
+    z-index: 0;
+  }
+  .bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, rgba(10,8,6,0.85) 45%, rgba(10,8,6,0.4) 100%);
+  }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ── Header ── */
+  header { padding: 28px 48px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+  .brand {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .brand span {
+    display: block;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  /* Toggle Tabs in Header */
+  .auth-toggle-header {
+    display: flex;
+    gap: 16px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .toggle-tab {
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 15px;
+    transition: all 0.2s ease;
+  }
+  .toggle-tab.active {
+    background: #fff;
+    color: #111;
+  }
+
+  /* ── Custom Pop-up / Toast Notification (image_63ddbf.png replica) ── */
+  .toast-container {
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .toast-container.show {
+    top: 24px;
+  }
+  .custom-toast {
+    background: #2a2a2a;
+    color: #ffffff;
+    padding: 16px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
+    max-width: 340px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+  }
+  /* Little arrow on top mirroring image_63ddbf.png */
+  .custom-toast::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 0 6px 6px 6px;
+    border-style: solid;
+    border-color: transparent transparent #2a2a2a transparent;
+  }
+
+  /* ── Card Area ── */
+  .card-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 48px 64px;
+  }
+  
+  .card-container {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+  }
+
+  .card-panel {
+    display: none;
+  }
+  .card-panel.active {
+    display: block;
+    animation: fadeIn 0.4s ease-in-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .breadcrumb {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.01em;
+    margin-bottom: 26px;
+    line-height: 1.2;
+  }
+
+  .field { margin-bottom: 14px; position: relative; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+  }
+
+  /* Phone row */
+  .phone-row {
+    display: flex;
+    border: 1.5px solid rgba(204,50,50,0.7);
+    border-radius: 3px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s;
+  }
+  .phone-row:focus-within { border-color: rgba(255,255,255,0.5); }
+  .phone-code {
+    padding: 12px 13px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    white-space: nowrap;
+  }
+  .phone-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 12px 13px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+  }
+  .phone-row input::placeholder { color: rgba(255,255,255,0.3); }
+
+  /* Captcha row */
+  .captcha-row { display: flex; gap: 8px; }
+  .captcha-box {
+    background: rgba(240,237,232,0.15);
+    border: 1.5px solid rgba(204,50,50,0.7);
+    border-radius: 3px;
+    padding: 0 18px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Standard inputs */
+  .text-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(204,50,50,0.7);
+    border-radius: 3px;
+    padding: 12px 36px 12px 13px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: rgba(255,255,255,0.5); }
+  .text-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  /* Optional input */
+  .text-input-opt {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 3px;
+    padding: 12px 36px 12px 13px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input-opt:focus { border-color: rgba(255,255,255,0.55); }
+  .text-input-opt::placeholder { color: rgba(255,255,255,0.3); }
+
+  .field-num {
+    position: absolute;
+    right: 10px;
+    bottom: 13px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: #fff;
+    color: #111;
+    border: 2px solid #c83232;
+    border-radius: 3px;
+    padding: 15px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: #ede9e3; }
+
+  .switch-prompt {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 16px;
+  }
+  .switch-prompt span { color: #fff; font-weight: 700; cursor: pointer; }
+  .switch-prompt span:hover { text-decoration: underline; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .divider hr { flex: 1; border: none; border-top: 1px solid rgba(255,255,255,0.15); }
+  .divider span { font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; }
+
+  .create-prompt {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .btn-ghost {
+    width: 100%;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 3px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.65); }
+
+  .terms {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.7;
+    margin-top: 16px;
+  }
+  .terms a { color: rgba(255,255,255,0.55); text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ── Footer ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    padding: 14px 48px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .footer-brand { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.05em; }
+  .footer-copy { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .footer-copy a { color: rgba(255,255,255,0.5); text-decoration: none; margin: 0 6px; }
+
+  @media (max-width: 600px) {
+    header { padding: 20px 24px 0; flex-direction: column; gap: 16px; align-items: flex-start; }
+    .card-area { padding: 28px 24px 48px; }
+    footer { padding: 14px 24px; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Toast Element (image_63ddbf.png Message) ── -->
+<div class="toast-container" id="activation-toast">
+  <div class="custom-toast">
+    The account has not been activated, please contact the Financial Consultant
+  </div>
+</div>
+
+<div class="bg"></div>
+
+<div class="wrapper">
+  <header>
+    <div class="brand">
+      Fear of God
+      <span>ESSENTIALS</span>
+    </div>
+    <div class="auth-toggle-header">
+      <div class="toggle-tab active" id="tab-login" onclick="showPanel('login')">Log In</div>
+      <div class="toggle-tab" id="tab-signup" onclick="showPanel('signup')">Sign Up</div>
+    </div>
+  </header>
+
+  <div class="card-area">
+    <div class="card-container">
+
+      <!-- ── LOG IN PANEL ── -->
+      <div id="panel-login" class="card-panel active">
+        <p class="breadcrumb">Home › Log In</p>
+        <h1>Log In to<br>Your Account</h1>
+
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="phone-row">
+            <span class="phone-code">+94 ∨</span>
+            <input type="tel" placeholder="Please Enter Mobile Phone Number" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input type="password" class="text-input" placeholder="Please Enter Password" />
+        </div>
+
+        <!-- Pop-up trigger assigned here -->
+        <button class="btn-primary" onclick="triggerToast()">Log In</button>
+
+        <div class="divider">
+          <hr /><span>OR</span><hr />
+        </div>
+
+        <p class="create-prompt">Create one and join Essential to view your order and earn Essential rewards</p>
+        <button class="btn-ghost" onclick="showPanel('signup')">Sign Up</button>
+
+        <p class="terms">By creating an account, you agree to our <a href="#">Terms &amp; Conditions</a>, <a href="#">Privacy Policy</a> and <a href="#">Agreement</a>.</p>
+      </div>
+
+      <!-- ── SIGN UP PANEL ── -->
+      <div id="panel-signup" class="card-panel">
+        <p class="breadcrumb">Home › Sign Up</p>
+        <h1>Sign Up</h1>
+
+        <!-- 1. Mobile number -->
+        <div class="field">
+          <label>Mobile Number</label>
+          <div class="phone-row">
+            <span class="phone-code">+94</span>
+            <input type="tel" placeholder="Please Enter Mobile Phone Number" />
+          </div>
+          <span class="field-num">1</span>
+        </div>
+
+        <!-- 2. Captcha -->
+        <div class="field">
+          <label>Graphic Verification Code</label>
+          <div class="captcha-row">
+            <input type="text" class="text-input" placeholder="Please Enter Verification Code" />
+            <div class="captcha-box">4937</div>
+          </div>
+          <span class="field-num">2</span>
+        </div>
+
+        <!-- 3. Password -->
+        <div class="field">
+          <label>Password</label>
+          <input type="password" class="text-input" placeholder="Please Enter Password" />
+          <span class="field-num">3</span>
+        </div>
+
+        <!-- 4. Confirm password -->
+        <div class="field">
+          <label>Confirm Password</label>
+          <input type="password" class="text-input" placeholder="Please Confirm Your Password" />
+          <span class="field-num">4</span>
+        </div>
+
+        <!-- 5. Invitation code -->
+        <div class="field">
+          <label>Invitation Code <span style="font-weight:400;opacity:0.5;">(Optional)</span></label>
+          <input type="text" class="text-input-opt" placeholder="Invitation Code" />
+          <span class="field-num">5</span>
+        </div>
+
+        <button class="btn-primary">Sign Up to Continue</button>
+
+        <p class="switch-prompt">Have an account? <span onclick="showPanel('login')">Log in</span></p>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-brand">Essential</span>
+    <span class="footer-copy">© 2026 Essential &nbsp;<a href="#">Terms &amp; Conditions</a><a href="#">Privacy</a></span>
+  </footer>
+</div>
+
+<script>
+  function showPanel(type) {
+    document.getElementById('panel-login').classList.remove('active');
+    document.getElementById('panel-signup').classList.remove('active');
+    document.getElementById('tab-login').classList.remove('active');
+    document.getElementById('tab-signup').classList.remove('active');
+    
+    if(type === 'login') {
+      document.getElementById('panel-login').classList.add('active');
+      document.getElementById('tab-login').classList.add('active');
+    } else {
+      document.getElementById('panel-signup').classList.add('active');
+      document.getElementById('tab-signup').classList.add('active');
+    }
+  }
+
+  function triggerToast() {
+    const toast = document.getElementById('activation-toast');
+    toast.classList.add('show');
+    
+    // Automatically dismiss the message after 4 seconds
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 4000);
+  }
+</script>
+
+</body>
+</html>
